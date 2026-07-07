@@ -4,6 +4,7 @@ import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { TripForm } from "@/components/trips/trip-form";
+import { DestinationManager } from "@/components/trips/destination-manager";
 import { deleteTrip, getTrip, updateTrip } from "@/lib/trips/trip-service";
 import type { Trip, TripInput } from "@/lib/trips/types";
 
@@ -78,6 +79,10 @@ export default function EditTripPage({
               onSubmit={handleSubmit}
               onDelete={handleDelete}
             />
+          </div>
+
+          <div className="mt-8 rounded-lg border border-border bg-surface p-6">
+            <DestinationManager tripId={trip.id} />
           </div>
         </>
       )}
