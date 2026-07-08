@@ -18,6 +18,7 @@
   --signal-600: #d98f22;
   --ok-500: #4fb286;
   --danger-500: #e0654f;
+  --warning-500: #d9822b;
 
   --background: var(--ink-950);
   --foreground: var(--paper-100);
@@ -37,6 +38,7 @@
   --color-accent-strong: var(--signal-600);
   --color-ok: var(--ok-500);
   --color-danger: var(--danger-500);
+  --color-warning: var(--warning-500);
   --color-paper: var(--paper-100);
   --color-paper-dim: var(--paper-200);
   --color-ink-800: var(--ink-800);

@@ -7,6 +7,7 @@
 // `fetch("/api/flights/search", ...)` call is the intended TRA-24 change.
 
 import type { Flight, FlightSearchParams } from "./types";
+import { FlightSearchError } from "./errors";
 
 const CARRIERS = [
   "Turkish Airlines",
@@ -45,8 +46,26 @@ function extractCode(place: string): string {
 
 export async function searchFlights(
   params: FlightSearchParams,
+  options?: { simulate?: "rate_limit" | "server_error" },
 ): Promise<Flight[]> {
   await delay(700);
+
+  // Lets TRA-25's error/rate-limit UI be exercised deliberately (e.g. via
+  // ?simulate=rate-limit in the URL) without needing the real API to be
+  // down. The real route handler will throw FlightSearchError on actual
+  // 429s / 5xxs — this is the only place that changes.
+  if (options?.simulate === "rate_limit") {
+    throw new FlightSearchError(
+      "rate_limit",
+      "Too many searches in a short time.",
+    );
+  }
+  if (options?.simulate === "server_error") {
+    throw new FlightSearchError(
+      "server_error",
+      "The flight search service is temporarily unavailable.",
+    );
+  }
 
   const originCode = extractCode(params.origin);
   const destinationCode = extractCode(params.destination);

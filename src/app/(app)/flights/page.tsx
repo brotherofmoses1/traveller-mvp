@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SearchForm } from "@/components/search/search-form";
 import { ResultsToolbar } from "@/components/search/results-toolbar";
 import { FlightCard } from "@/components/search/flight-card";
+import { FlightCardSkeleton } from "@/components/search/flight-card-skeleton";
 import { searchFlights } from "@/lib/flights/flight-service";
+import { FlightSearchError } from "@/lib/flights/errors";
 import { applyFilters, applySort, DEFAULT_FILTERS } from "@/lib/flights/filters";
 import type {
   Flight,
@@ -13,23 +16,55 @@ import type {
   SortKey,
 } from "@/lib/flights/types";
 
-type SearchState = "idle" | "loading" | "success" | "error";
+type SearchState = "idle" | "loading" | "success" | "rate_limited" | "error";
 
-export default function SearchPage() {
+function SearchPageContent() {
+  const urlParams = useSearchParams();
+  // Dev/QA hook: ?simulate=rate-limit or ?simulate=error exercises the
+  // failure states below without needing a live outage. See
+  // flight-service.ts's `options.simulate`.
+  const simulate = urlParams.get("simulate");
+  const simulateOption =
+    simulate === "rate-limit"
+      ? "rate_limit"
+      : simulate === "error"
+        ? "server_error"
+        : undefined;
+
   const [state, setState] = useState<SearchState>("idle");
   const [results, setResults] = useState<Flight[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [lastParams, setLastParams] = useState<FlightSearchParams | null>(
+    null,
+  );
   const [sortKey, setSortKey] = useState<SortKey>("price");
   const [filters, setFilters] = useState<FlightFilters>(DEFAULT_FILTERS);
 
-  async function handleSearch(params: FlightSearchParams) {
+  async function runSearch(params: FlightSearchParams) {
+    setLastParams(params);
     setState("loading");
     try {
-      const flights = await searchFlights(params);
+      const flights = await searchFlights(params, {
+        simulate: simulateOption,
+      });
       setResults(flights);
       setState("success");
-    } catch {
-      setState("error");
+    } catch (err) {
+      if (err instanceof FlightSearchError && err.kind === "rate_limit") {
+        setState("rate_limited");
+      } else {
+        setErrorMessage(
+          err instanceof FlightSearchError
+            ? err.message
+            : "Couldn't reach the flight search service.",
+        );
+        setState("error");
+      }
     }
+  }
+
+  function handleRetry() {
+    if (lastParams) void runSearch(lastParams);
   }
 
   const visibleResults = useMemo(
@@ -47,30 +82,67 @@ export default function SearchPage() {
       </h1>
 
       <div className="mt-6">
-        <SearchForm onSearch={handleSearch} isSearching={state === "loading"} />
+        <SearchForm onSearch={runSearch} isSearching={state === "loading"} />
       </div>
 
       <div className="mt-6 space-y-3">
         {state === "loading" && (
           <ul className="space-y-3" aria-busy="true" aria-label="Searching flights">
             {[0, 1, 2].map((i) => (
-              <li
-                key={i}
-                className="h-20 animate-pulse rounded-lg border border-border bg-surface"
-              />
+              <li key={i}>
+                <FlightCardSkeleton />
+              </li>
             ))}
           </ul>
         )}
 
+        {state === "rate_limited" && (
+          <div
+            role="alert"
+            className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-6 text-center"
+          >
+            <p className="text-sm font-medium text-warning">
+              You&apos;re searching a little too fast.
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Wait a few seconds and try again.
+            </p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-4 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-ink-600"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
         {state === "error" && (
-          <div className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-6 text-center text-sm text-danger">
-            Couldn&apos;t load flights right now. Try searching again.
+          <div
+            role="alert"
+            className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-6 text-center"
+          >
+            <p className="text-sm font-medium text-danger">
+              {errorMessage ?? "Something went wrong."}
+            </p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-4 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-ink-600"
+            >
+              Retry
+            </button>
           </div>
         )}
 
         {state === "success" && results.length === 0 && (
-          <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted">
-            No flights found for that route and date. Try different dates.
+          <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center">
+            <p className="text-sm text-foreground">
+              No flights found for that route and date.
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Try different dates or a nearby airport.
+            </p>
           </div>
         )}
 
@@ -101,5 +173,13 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={null}>
+      <SearchPageContent />
+    </Suspense>
   );
 }
