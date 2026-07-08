@@ -15,7 +15,7 @@ function formatDateRange(startDate: string, endDate: string) {
 export function TripCard({ trip }: { trip: Trip }) {
   return (
     <Link
-      href={`/trips/${trip.id}/edit`}
+      href={`/trips/${trip.id}`}
       className="group flex items-center justify-between gap-4 rounded-lg border border-border bg-surface px-5 py-4 transition-colors hover:border-ink-600"
     >
       <div className="min-w-0">
