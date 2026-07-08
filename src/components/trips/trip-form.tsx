@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/auth/form-field";
+import { AirportAutocomplete } from "@/components/ui/airport-autocomplete";
 import type { TripInput } from "@/lib/trips/types";
 import { validateTripInput } from "@/lib/trips/validation";
 
@@ -76,12 +77,12 @@ export function TripForm({
         disabled={isSubmitting || isDeleting}
       />
 
-      <FormField
+      <AirportAutocomplete
         id="origin"
         label="Origin"
         placeholder="Istanbul (IST)"
         value={values.origin}
-        onChange={(e) => update("origin", e.target.value)}
+        onChange={(v) => update("origin", v)}
         error={errors.origin}
         disabled={isSubmitting || isDeleting}
       />
