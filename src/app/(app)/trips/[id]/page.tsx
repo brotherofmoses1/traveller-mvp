@@ -61,7 +61,7 @@ export default function TripDashboardPage({
       <TripHeader trip={trip} />
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <ItineraryTimeline tripId={trip.id} />
+        <ItineraryTimeline trip={trip} />
         <BudgetSidebar tripId={trip.id} />
       </div>
     </div>
