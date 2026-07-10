@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TripHeader } from "@/components/dashboard/trip-header";
 import { ItineraryTimeline } from "@/components/dashboard/itinerary-timeline";
 import { BudgetSidebar } from "@/components/dashboard/budget-sidebar";
+import { AiSuggestionsPanel } from "@/components/dashboard/ai-suggestions-panel";
 import { getTrip } from "@/lib/trips/trip-service";
 import type { Trip } from "@/lib/trips/types";
 
@@ -15,6 +16,7 @@ export default function TripDashboardPage({
 }) {
   const { id } = use(params);
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,8 +62,13 @@ export default function TripDashboardPage({
 
       <TripHeader trip={trip} />
 
+      <AiSuggestionsPanel
+        trip={trip}
+        onAccepted={() => setRefreshKey((k) => k + 1)}
+      />
+
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <ItineraryTimeline trip={trip} />
+        <ItineraryTimeline key={refreshKey} trip={trip} />
         <BudgetSidebar tripId={trip.id} />
       </div>
     </div>
