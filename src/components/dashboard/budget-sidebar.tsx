@@ -56,7 +56,7 @@ function CategoryRow({
         </p>
       )}
 
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <label className="flex items-center gap-1.5 text-xs text-muted">
           Allocated
           <input
@@ -64,7 +64,7 @@ function CategoryRow({
             min={0}
             value={item.allocated}
             onChange={(e) => onChange({ allocated: Number(e.target.value) })}
-            className="tabular w-20 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-accent"
+            className="tabular w-20 rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground outline-none focus:border-accent"
           />
         </label>
         <label className="flex items-center gap-1.5 text-xs text-muted">
@@ -74,7 +74,7 @@ function CategoryRow({
             min={0}
             value={item.spent}
             onChange={(e) => onChange({ spent: Number(e.target.value) })}
-            className="tabular w-20 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-accent"
+            className="tabular w-20 rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground outline-none focus:border-accent"
           />
         </label>
       </div>

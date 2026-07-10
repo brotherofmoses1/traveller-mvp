@@ -127,7 +127,7 @@ export function DestinationManager({ tripId }: { tripId: string }) {
             >
               <span
                 aria-hidden
-                className="cursor-grab select-none text-muted"
+                className="hidden cursor-grab select-none text-muted sm:inline"
                 title="Drag to reorder"
               >
                 ⠿
@@ -141,13 +141,13 @@ export function DestinationManager({ tripId }: { tripId: string }) {
                 {destination.name}
               </span>
 
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center">
                 <button
                   type="button"
                   onClick={() => move(index, -1)}
                   disabled={index === 0}
                   aria-label={`Move ${destination.name} up`}
-                  className="rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                  className="flex h-9 w-9 items-center justify-center rounded text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   ↑
                 </button>
@@ -156,7 +156,7 @@ export function DestinationManager({ tripId }: { tripId: string }) {
                   onClick={() => move(index, 1)}
                   disabled={index === destinations.length - 1}
                   aria-label={`Move ${destination.name} down`}
-                  className="rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                  className="flex h-9 w-9 items-center justify-center rounded text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   ↓
                 </button>
@@ -164,7 +164,7 @@ export function DestinationManager({ tripId }: { tripId: string }) {
                   type="button"
                   onClick={() => handleRemove(destination.id)}
                   aria-label={`Remove ${destination.name}`}
-                  className="ml-1 rounded px-1.5 py-1 text-xs text-danger/80 transition-colors hover:text-danger"
+                  className="ml-1 flex h-9 items-center justify-center rounded px-2 text-xs text-danger/80 transition-colors hover:text-danger"
                 >
                   Remove
                 </button>

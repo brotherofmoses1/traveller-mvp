@@ -129,6 +129,19 @@ function DayColumn({
     );
   }
 
+  async function handleMove(itemIndex: number, direction: -1 | 1) {
+    const target = itemIndex + direction;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[itemIndex], next[target]] = [next[target], next[itemIndex]];
+    onItemsChange(next);
+    await reorderItineraryDay(
+      tripId,
+      date,
+      next.map((i) => i.id),
+    );
+  }
+
   return (
     <div className="border-t border-border pt-4 first:border-t-0 first:pt-0">
       <h3 className="tabular text-xs font-medium text-muted">
@@ -150,15 +163,18 @@ function DayColumn({
               }}
               onDragLeave={() => setDragOverIndex(null)}
               onDrop={() => handleDrop(itemIndex)}
-              className={`flex items-start gap-3 rounded-md border bg-background px-3 py-2 transition-colors ${
+              className={`flex items-start gap-2 rounded-md border bg-background px-3 py-2.5 transition-colors ${
                 dragOverIndex === itemIndex ? "border-accent" : "border-border"
               }`}
             >
-              <span aria-hidden className="cursor-grab select-none text-muted">
+              <span
+                aria-hidden
+                className="mt-1 hidden select-none text-muted sm:inline"
+              >
                 ⠿
               </span>
               {item.time && (
-                <span className="tabular mt-0.5 shrink-0 text-xs text-accent">
+                <span className="tabular mt-1 shrink-0 text-xs text-accent">
                   {item.time}
                 </span>
               )}
@@ -168,14 +184,35 @@ function DayColumn({
                   <span className="block text-xs text-muted">{item.notes}</span>
                 )}
               </span>
-              <button
-                type="button"
-                onClick={() => handleRemove(item.id)}
-                aria-label={`Remove ${item.title}`}
-                className="text-xs text-danger/80 transition-colors hover:text-danger"
-              >
-                Remove
-              </button>
+
+              <div className="flex shrink-0 items-center">
+                <button
+                  type="button"
+                  onClick={() => handleMove(itemIndex, -1)}
+                  disabled={itemIndex === 0}
+                  aria-label={`Move ${item.title} earlier`}
+                  className="flex h-9 w-9 items-center justify-center rounded text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMove(itemIndex, 1)}
+                  disabled={itemIndex === items.length - 1}
+                  aria-label={`Move ${item.title} later`}
+                  className="flex h-9 w-9 items-center justify-center rounded text-muted transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRemove(item.id)}
+                  aria-label={`Remove ${item.title}`}
+                  className="flex h-9 items-center justify-center rounded px-2 text-xs text-danger/80 transition-colors hover:text-danger"
+                >
+                  Remove
+                </button>
+              </div>
             </li>
           ))}
         </ul>
