@@ -24,6 +24,7 @@ export async function signUpWithPassword(
   email: string,
   _password: string,
 ): Promise<AuthResult> {
+  void _password; // not needed by the mock; kept for the real signature
   await delay(600);
   if (email.toLowerCase() === "taken@example.com") {
     return { ok: false, error: "An account with that email already exists." };

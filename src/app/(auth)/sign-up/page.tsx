@@ -7,6 +7,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { FormField } from "@/components/auth/form-field";
 import { GoogleButton } from "@/components/auth/google-button";
 import { signInWithGoogle, signUpWithPassword } from "@/lib/auth/auth-service";
+import { trackEvent } from "@/lib/monitoring/analytics";
 import {
   validateEmail,
   validateName,
@@ -54,6 +55,7 @@ export default function SignUpPage() {
       setFormError(result.error);
       return;
     }
+    trackEvent("sign_up_completed", { method: "password" });
     router.push("/trips");
   }
 
@@ -66,6 +68,7 @@ export default function SignUpPage() {
       setFormError(result.error);
       return;
     }
+    trackEvent("sign_up_completed", { method: "google" });
     router.push("/trips");
   }
 

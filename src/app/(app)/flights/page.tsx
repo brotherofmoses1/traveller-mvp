@@ -8,6 +8,7 @@ import { FlightCard } from "@/components/search/flight-card";
 import { FlightCardSkeleton } from "@/components/search/flight-card-skeleton";
 import { searchFlights } from "@/lib/flights/flight-service";
 import { FlightSearchError } from "@/lib/flights/errors";
+import { captureError } from "@/lib/monitoring/error-reporting";
 import { applyFilters, applySort, DEFAULT_FILTERS } from "@/lib/flights/filters";
 import type {
   Flight,
@@ -53,6 +54,11 @@ function SearchPageContent() {
       if (err instanceof FlightSearchError && err.kind === "rate_limit") {
         setState("rate_limited");
       } else {
+        captureError(err, {
+          feature: "flight_search",
+          origin: params.origin,
+          destination: params.destination,
+        });
         setErrorMessage(
           err instanceof FlightSearchError
             ? err.message

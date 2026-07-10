@@ -5,12 +5,14 @@ import Link from "next/link";
 import { TripForm } from "@/components/trips/trip-form";
 import { createTrip } from "@/lib/trips/trip-service";
 import type { TripInput } from "@/lib/trips/types";
+import { trackEvent } from "@/lib/monitoring/analytics";
 
 export default function NewTripPage() {
   const router = useRouter();
 
   async function handleSubmit(input: TripInput) {
     await createTrip(input);
+    trackEvent("trip_created", { travelers: input.travelers });
     router.push("/trips");
   }
 

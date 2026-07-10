@@ -6,9 +6,11 @@ import {
   parseSuggestion,
   streamItinerarySuggestion,
 } from "@/lib/ai/ai-service";
+import { captureError } from "@/lib/monitoring/error-reporting";
 import { addItineraryItem } from "@/lib/itinerary/itinerary-service";
 import { enumerateDates } from "@/lib/trips/date-range";
 import type { Trip } from "@/lib/trips/types";
+import { trackEvent } from "@/lib/monitoring/analytics";
 
 type PanelState = "idle" | "streaming" | "complete" | "error" | "accepted";
 
@@ -44,6 +46,7 @@ export function AiSuggestionsPanel({
       }
       setState("complete");
     } catch (err) {
+      captureError(err, { feature: "ai_suggestions", tripId: trip.id });
       setErrorMessage(
         err instanceof AiSuggestionError
           ? err.message
@@ -68,6 +71,7 @@ export function AiSuggestionsPanel({
     }
     setIsAccepting(false);
     setState("accepted");
+    trackEvent("ai_suggestion_accepted", { itemCount: parsed.length });
     onAccepted();
   }
 
